@@ -92,7 +92,7 @@ ul.plain{padding-left:20px;margin:6px 0}ul.plain li{margin:4px 0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.revs .rv{min-width:38px}}
 </style>
 <nav><div class="wrap" id="tabs">
-  <a href="#hoje">Hoje</a><a href="#conteudo">Conteúdo</a><a href="#redacao">Redação</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital</a>
+  <a href="#hoje">Hoje</a><a href="#conteudo">Conteúdo</a><a href="#redacao">Redação</a><a href="#videos">Vídeos</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital</a>
 </div></nav>
 
 <main class="wrap">
@@ -190,6 +190,20 @@ textarea{width:100%;min-height:340px;padding:12px;border:1px solid var(--line);b
   </ul></div>
   <h3>Temas para treinar</h3>
   <div class="card" id="rdTemas"></div>
+</section>
+
+<style>
+.vd{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.vd:last-child{border-bottom:0}
+.vd a{flex:1;min-height:44px;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-weight:500}
+.vd a svg{flex:none;width:22px;height:22px;color:#d92d20}
+.vd a:hover span{text-decoration:underline}
+</style>
+<section class="view" id="v-videos">
+  <h2>Videoaulas</h2>
+  <p class="lead">Cada assunto abre a busca do YouTube já filtrada pelo tema. Prefira vídeos de 2025 e 2026: a reforma tributária (CBS, IBS e Imposto Seletivo) mudou muita coisa. Depois de assistir, marque o quadradinho e faça questões do mesmo tema.</p>
+  <div class="card"><b>Canais com aulas gratuitas para a Receita</b><ul class="plain"><li>Estratégia Concursos, Direção Concursos e Gran Concursos: aulões e revisões de cada matéria</li><li>Kultivi: curso gratuito de Direito Tributário, aula por aula</li><li>TV Receita Federal: vídeos oficiais sobre aduana e o trabalho do órgão</li></ul></div>
+  <div id="vids"></div>
 </section>
 
 <section class="view" id="v-cronograma">
@@ -327,6 +341,16 @@ const T=[
 const SEM=[['Domingo','Descanso',''],['Segunda','Português','Gestão Pública'],['Terça','Legislação','Fonoaudiologia'],['Quarta','Gestão Pública','Português (questões)'],['Quinta','Legislação','Fonoaudiologia'],['Sexta','Gestão Pública','Fonoaudiologia (questões)'],['Sábado','Redação','Revisão da semana + 30 questões misturadas']];
 const SEM_RF=[['Domingo','Descanso','Revisões atrasadas, se houver'],['Segunda','Legislação Tributária','Fluência em Dados'],['Terça','Contabilidade Geral','Raciocínio Lógico e Estatística'],['Quarta','Legislação Aduaneira','Direito Tributário'],['Quinta','Legislação Tributária','Português e Inglês (questões FGV)'],['Sexta','Legislação Aduaneira','Contabilidade (questões)'],['Sábado','Direito Previdenciário','Discursiva + questões de Constitucional, Administrativo e AGP']];
 const PROVA='2027-03-21';
+const VID=[
+ ['Legislação Tributária',[['Imposto de Renda Pessoa Física','imposto de renda pessoa física aula concurso receita federal'],['IRPJ: Lucro Real e Lucro Presumido','IRPJ lucro real lucro presumido aula concurso'],['PIS/Cofins cumulativo e não cumulativo','PIS Cofins não cumulativo aula concurso'],['IPI e IOF','IPI IOF aula legislação tributária concurso'],['CBS na reforma tributária','CBS reforma tributária aula concurso receita federal'],['Imposto Seletivo','imposto seletivo reforma tributária aula concurso'],['Simples Nacional','Simples Nacional LC 123 aula concurso']]],
+ ['Legislação Aduaneira',[['Jurisdição e controle aduaneiro','jurisdição aduaneira regulamento aduaneiro aula concurso'],['Despacho de importação e exportação','despacho aduaneiro importação exportação aula concurso'],['Regimes aduaneiros especiais','regimes aduaneiros especiais drawback admissão temporária aula'],['Zona Franca de Manaus, ALC e ZPE','zona franca de manaus ZPE legislação aduaneira aula'],['Imposto de Importação e de Exportação','imposto de importação imposto de exportação aula concurso'],['Infrações, penalidades e perdimento','pena de perdimento infrações aduaneiras aula concurso'],['OEA e Remessa Conforme','operador econômico autorizado OEA remessa conforme aula']]],
+ ['Direito Tributário',[['Imunidades e princípios','limitações ao poder de tributar imunidades princípios aula concurso'],['Responsabilidade tributária','responsabilidade tributária CTN aula concurso'],['Crédito tributário (curso Kultivi)','Kultivi direito tributário crédito tributário'],['Suspensão, extinção e exclusão do crédito','suspensão extinção exclusão crédito tributário aula'],['Processo Administrativo Fiscal (Decreto 70.235)','processo administrativo fiscal decreto 70.235 aula'],['Código de Defesa do Contribuinte','código de defesa do contribuinte lei complementar aula'],['Como fazer a discursiva da FGV','discursiva receita federal FGV como fazer']]],
+ ['Direito Previdenciário',[['Seguridade social na Constituição','seguridade social constituição aula direito previdenciário concurso'],['Segurados e dependentes do RGPS','segurados obrigatórios RGPS aula concurso'],['Custeio e salário de contribuição','custeio seguridade social lei 8.212 salário de contribuição aula']]],
+ ['Contabilidade Geral',[['Contabilidade do zero','contabilidade para iniciantes concurso aula'],['Lançamentos e partidas dobradas','partidas dobradas lançamentos contábeis aula concurso'],['Depreciação, amortização e exaustão','depreciação amortização exaustão aula contabilidade concurso'],['Operações com mercadorias e CMV','operações com mercadorias CMV aula contabilidade concurso'],['Demonstrações: BP, DRE, DFC, DVA e DMPL','DFC DVA DMPL aula contabilidade concurso']]],
+ ['Básicos novos',[['Fluência em Dados para a Receita','fluência em dados receita federal aula'],['SQL do zero','SQL para concursos aula'],['Python para iniciantes','Python para concursos fluência em dados aula'],['IA generativa e LLMs','inteligência artificial generativa LLM concurso aula'],['Estatística e probabilidade (FGV)','estatística para concursos FGV probabilidade aula'],['Regressão e correlação','regressão linear correlação estatística concursos aula'],['Lógica: equivalências e conectivos','equivalências lógicas raciocínio lógico concurso aula'],['Inglês: interpretação de textos FGV','inglês para concursos FGV interpretação de texto']]],
+ ['Básicos que você já estuda',[['Português no estilo FGV','português FGV interpretação de texto aula concurso'],['Controle de constitucionalidade','controle de constitucionalidade aula concurso'],['Lei 14.133 (licitações)','lei 14.133 licitações aula concurso'],['Governança e governo digital','governança pública governo digital aula concurso']]],
+ ['Provas anteriores',[['Prova da Receita 2023 (FGV) comentada','prova receita federal 2023 analista tributário FGV correção']]]
+];
 const RFD=['Até 05/01/2027, 16h: pedir isenção da taxa, se tiver CadÚnico ou for doadora de medula','Até 04/02/2027, 16h: inscrição em conhecimento.fgv.br/concursos/rfb26 (Analista-Tributário, com foto 3x4)','Até 05/02/2027: pagar o DARF de R$ 130,00 com o código 1571','03/03/2027: conferir o resultado definitivo das inscrições','15/03/2027: ver o local de prova','21/03/2027: prova; portões fecham às 7h30 e às 14h30 (horário de Brasília)','23/03/2027: gabarito preliminar; recursos em 24 e 25/03'];
 const ED=['Banca e se a seleção é da UFERSA ou unificada nacional','Vagas de Gestão Pública e de Fono, por campus','Requisito exato de Gestão Pública (qualquer área ou lista de cursos)','Se as provas dos dois cargos são no mesmo dia e turno','Conteúdo oficial comparado com este painel','Datas de inscrição e taxa'];
 const GAP=[1,7,30];
@@ -400,7 +424,14 @@ function redacao(){
   if(!S.rn.length){const li2=document.createElement('li');li2.textContent='As notas das redações corrigidas aparecem aqui.';ul.append(li2)}
   S.rn.slice().reverse().forEach(n=>{const li2=document.createElement('li');const b=document.createElement('b');b.textContent=String(n.n).replace('.',',');li2.append(b,br(n.d)+(n.t?' · '+n.t:''));ul.append(li2)});
 }
-function render(){redacao();meters();trilhas();hoje();semana();edital();document.querySelectorAll('.stack td:not([data-l])').forEach(c=>{const t=c.closest('table');c.dataset.l=t.rows[0].cells[c.cellIndex]?.textContent||''})}
+function videos(){
+  const yt='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>';
+  let n=0;
+  document.getElementById('vids').innerHTML=VID.map(([g,it])=>{const on=it.filter((x,i)=>S.rd['v'+g+i]).length;
+    return `<div class="card"><div class="grp-h"><b>${esc(g)}</b><span>${on}/${it.length}</span></div>`+it.map(([t,q],i)=>{const k='v'+g+i;
+      return `<div class="vd"><button class="chk" data-rd="${esc(k)}" aria-pressed="${!!S.rd[k]}" aria-label="Assisti: ${esc(t)}">${tick}</button><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${yt}<span>${esc(t)}</span></a></div>`}).join('')+'</div>'}).join('');
+}
+function render(){videos();redacao();meters();trilhas();hoje();semana();edital();document.querySelectorAll('.stack td:not([data-l])').forEach(c=>{const t=c.closest('table');c.dataset.l=t.rows[0].cells[c.cellIndex]?.textContent||''})}
 
 function save(){
   S.u=Date.now();
@@ -423,7 +454,7 @@ document.getElementById('fq').addEventListener('submit',ev=>{
   if(!f)return;const q=S.q[HOJE]||[0,0];S.q[HOJE]=[q[0]+f,q[1]+a];ev.target.reset();save();
 });
 
-function route(){const v=(location.hash||'#hoje').slice(1);const ok=['hoje','conteudo','redacao','cronograma','edital'].includes(v)?v:'hoje';
+function route(){const v=(location.hash||'#hoje').slice(1);const ok=['hoje','conteudo','redacao','videos','cronograma','edital'].includes(v)?v:'hoje';
   document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',route);route();render();
