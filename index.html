@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudos concurso UFERSA</title>
+<meta name="claude:search" content="Painel de estudos para concurso de técnico-administrativo de universidade federal, com duas trilhas: Analista em Educação – Gestão Pública e Fonoaudiólogo. Mostra o que estudar hoje, checklists de conteúdo com revisões espaçadas, registro de questões, treino de redação com cronômetro, temas e correção automática com nota, cronograma por fases, checklist do edital e acompanhamento de Receita Federal, CNU, INSS e PRF. Funciona no computador e no celular, como um caderno de concurseiro ou planner de estudos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caderno de concurseiro, direto e calmo, feito para usar todo dia
+   IDEA: a agenda de estudos com marcador de páginas: hoje, conteúdo, cronograma, edital
+   PICTURE: faixa azul com o progresso das três trilhas em barras grandes; o "hoje" é a peça principal
+   COLOUR and TYPE: cobalto dominante, areia do semiárido de apoio, verde mandacaru só para o que foi feito; Sora + Inter
+   LAYOUT: coluna única até 760px, abas fixas no topo, cartões de tarefa com alvos de 44px */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#11131a);--ink:light-dark(#1a1d29,#eceef5);--mut:light-dark(#5d6272,#a3a8b8);--card:light-dark(#fff,#1a1d27);--line:light-dark(#e6e2d8,#2b2f3c);--co:light-dark(#2443b8,#2a3f9e);--sand:light-dark(#f1e9d8,#252330);--ok:light-dark(#2f8a52,#4cc27a);--due:light-dark(#c2410c,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--due);outline-offset:2px}
+a{color:var(--co)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--co);color:#fff;padding:28px 0 22px}
+.top h1{font-size:clamp(28px,6vw,40px)}
+.top p{margin:6px 0 18px;color:#dfe5ff;font-size:15px}
+.meters{display:grid;gap:12px}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.m b{font-weight:600}.m span{font-variant-numeric:tabular-nums;color:#dfe5ff;font-size:14px;white-space:nowrap}
+.bar{grid-column:1/-1;height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .5s}
+.sync{margin-top:14px;font-size:13px;color:#c9d2ff}
+</style>
+<header class="top">
+  <div class="wrap">
+    <h1>Concurso UFERSA</h1>
+    <p>Prioridade agora: Receita Federal, Analista-Tributário · prova em 21/03/2027 (FGV) · <b id="faltam"></b><br>Depois: UFERSA (Gestão Pública e Fono), CNU 3, INSS e PRF</p>
+    <div class="meters" id="meters"></div>
+    <div class="sync" id="sync">Carregando seu progresso…</div>
+  </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:12px 14px;min-height:44px;text-decoration:none;color:var(--mut);font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--co)}
+main{padding:22px 0 60px}
+section.view{display:none}section.view.on{display:block}
+h2{font-size:24px;margin:8px 0 12px}
+h3{font-size:17px;margin:22px 0 8px}
+.lead{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.blk{background:var(--sand);border-radius:12px;padding:16px}
+.blk small{color:var(--mut);display:block;font-size:13px}
+.blk strong{font-family:Sora,sans-serif;font-size:22px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.chk{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--mut);background:none;cursor:pointer;display:grid;place-items:center;padding:0;margin:8px}
+.chk[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.chk svg{width:16px;height:16px;visibility:hidden}.chk[aria-pressed=true] svg{visibility:visible}
+.tx{flex:1}.tx em{display:block;font-style:normal;color:var(--mut);font-size:13px}
+.revs{display:flex;gap:4px;flex:none}
+.rv{min-width:44px;min-height:36px;border-radius:8px;border:1px solid var(--line);background:none;font-size:13px;cursor:pointer;padding:0 6px}
+.rv[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.rv.due{border-color:var(--due);color:var(--due);font-weight:600}
+.rv:disabled{opacity:.35;cursor:default}
+.empty{color:var(--mut);font-size:15px;margin:4px 0}
+form.q{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+form.q label{display:grid;font-size:13px;color:var(--mut);gap:4px}
+form.q input{width:110px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--co);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--mut);border:1px solid var(--line)}
+.qs{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+tr.today td{background:var(--sand);font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--sand);color:var(--mut);margin-left:6px;white-space:nowrap}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.grp-h span{font-size:14px;color:var(--mut);white-space:nowrap}
+.legend{font-size:13px;color:var(--mut)}
+ul.plain{padding-left:20px;margin:6px 0}ul.plain li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.revs .rv{min-width:38px}}
+</style>
+<nav><div class="wrap" id="tabs">
+  <a href="#hoje">Hoje</a><a href="#conteudo">Conteúdo</a><a href="#redacao">Redação</a><a href="#cronograma">Cronograma</a><a href="#edital">Edital</a>
+</div></nav>
+
+<main class="wrap">
+
+<section class="view" id="v-hoje">
+  <h2 id="hojeTitulo">Hoje</h2>
+  <p class="lead" id="fase"></p>
+  <div class="blocks" id="hojeBlocos"></div>
+  <h3>Revisões para hoje</h3>
+  <div class="card" id="revHoje"></div>
+  <h3>Registrar questões</h3>
+  <div class="card">
+    <form class="q" id="fq">
+      <label>Feitas<input id="qf" type="number" min="0" inputmode="numeric" required></label>
+      <label>Acertos<input id="qa" type="number" min="0" inputmode="numeric" required></label>
+      <button class="btn">Somar ao dia</button>
+    </form>
+    <p class="qs" id="qResumo"></p>
+  </div>
+</section>
+
+<section class="view" id="v-conteudo">
+  <h2>Conteúdo</h2>
+  <p class="lead">A trilha da Receita Federal segue o Edital 1/2026 (Analista-Tributário), em ordem de peso na prova. Marque o tópico quando terminar teoria + questões. Depois faça as revisões de 1, 7 e 30 dias; a que vence hoje fica em laranja.</p>
+  <div id="trilhas"></div>
+</section>
+
+<style>
+.crit{display:grid;gap:8px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.cr span{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.cr .bar{background:var(--sand)}.cr .bar i{background:var(--co)}
+.est{display:grid;gap:8px;counter-reset:p}
+.par{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start}
+.par .ln{background:var(--co);color:#fff;border-radius:8px;padding:6px;text-align:center;font-size:13px;font-weight:600}
+.par .ln b{display:block;font-family:Sora,sans-serif;font-size:18px}
+.par p{margin:0}.par small{color:var(--mut);display:block;font-size:14px}
+textarea{width:100%;min-height:340px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:16px/1.7 Inter,system-ui,sans-serif;resize:vertical}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.clock{font-family:Sora,sans-serif;font-size:28px;font-variant-numeric:tabular-nums;min-width:4.5ch}
+.cnt{color:var(--mut);font-size:14px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.cnt.over{color:var(--due);font-weight:600}
+.corr{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;display:none}
+.corr.on{display:block}
+.corr .out{white-space:pre-wrap;font-size:15.5px;line-height:1.65}
+.nota{font-family:Sora,sans-serif;font-size:40px;line-height:1;color:var(--co)}
+.notas{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.notas li{list-style:none;background:var(--sand);border-radius:8px;padding:6px 10px;font-size:13px}
+.notas li b{font-family:Sora,sans-serif;font-size:16px;margin-right:4px}
+</style>
+<section class="view" id="v-redacao">
+  <h2>Redação</h2>
+  <p class="lead"><b>Receita Federal:</b> use os temas que começam com Discursiva Receita; a correção segue os critérios da FGV (30 pontos, 20 a 30 linhas, mínimo de 15). <b>UFERSA:</b> no último concurso, a redação valeu 40% da nota final e eliminava quem tirasse menos de 6. Como faz tempo que você não escreve, comece pelo plano de retomada abaixo, uma etapa por semana.</p>
+  <h3>Como foi corrigida (Edital 008/2024)</h3>
+  <div class="card crit">
+    <div class="cr"><b>Tipo textual: expositivo ou dissertativo-argumentativo, dentro do tema</b><span>4,0 pts</span><div class="bar"><i style="width:40%"></i></div></div>
+    <div class="cr"><b>Coesão: conectivos, retomadas, ligação entre parágrafos</b><span>2,0 pts</span><div class="bar"><i style="width:20%"></i></div></div>
+    <div class="cr"><b>Coerência: ideias lógicas, sem contradição, tese sustentada</b><span>2,0 pts</span><div class="bar"><i style="width:20%"></i></div></div>
+    <div class="cr"><b>Norma padrão: ortografia, concordância, regência, pontuação</b><span>2,0 pts</span><div class="bar"><i style="width:20%"></i></div></div>
+    <p class="empty">Até 30 linhas, corrigida por dois avaliadores (vale a média). Fugir do tema ou do tipo textual derruba a nota mais que qualquer erro de gramática.</p>
+  </div>
+  <h3>Estrutura em 4 parágrafos (cerca de 28 linhas)</h3>
+  <div class="card est">
+    <div class="par"><div class="ln"><b>5–6</b>linhas</div><p><b>Introdução</b><small>Contextualize o tema em 1 frase, apresente sua tese (sua opinião sobre o problema) e anuncie os dois argumentos.</small></p></div>
+    <div class="par"><div class="ln"><b>7–8</b>linhas</div><p><b>Desenvolvimento 1</b><small>Frase-tópico com o argumento 1, explicação, um repertório (lei, dado, fato, autor) e uma frase que liga de volta à tese.</small></p></div>
+    <div class="par"><div class="ln"><b>7–8</b>linhas</div><p><b>Desenvolvimento 2</b><small>Mesmo esquema, com o argumento 2. Abra com um conectivo de adição ou contraste ("Além disso", "Por outro lado").</small></p></div>
+    <div class="par"><div class="ln"><b>5–6</b>linhas</div><p><b>Conclusão</b><small>Retome a tese com outras palavras e feche com uma saída concreta: quem faz o quê. Não traga argumento novo.</small></p></div>
+  </div>
+  <h3>Plano de retomada</h3>
+  <div class="card" id="rdPlano"></div>
+  <h3>Treino cronometrado</h3>
+  <div class="card">
+    <div class="tbar">
+      <span class="clock" id="clk">60:00</span>
+      <button class="btn" id="tGo" type="button">Iniciar</button>
+      <button class="btn ghost" id="tReset" type="button">Zerar</button>
+      <button class="btn ghost" id="tCopy" type="button">Copiar texto</button>
+    </div>
+    <p class="empty" id="temaSorteado">Escolha um tema da lista abaixo, ou <button class="btn ghost" id="sortear" type="button">sortear tema</button></p>
+    <textarea id="txt" placeholder="Escreva aqui. O rascunho fica salvo neste aparelho."></textarea>
+    <p class="cnt" id="cnt">0 palavras · cerca de 0 de 30 linhas</p>
+    <div class="tbar" style="margin-top:12px"><button class="btn" id="corrigir" type="button" hidden>Corrigir com Claude</button><span class="empty" id="corrMsg"></span></div>
+    <div class="corr" id="corr"><div class="nota" id="notaBig"></div><div class="out" id="corrOut"></div></div>
+  </div>
+  <h3>Suas notas</h3>
+  <div class="card"><ul class="notas" id="notas"></ul></div>
+  <h3>Depois de escrever, confira</h3>
+  <div class="card"><ul class="plain">
+    <li>A tese aparece clara na introdução e volta na conclusão?</li>
+    <li>Cada parágrafo de desenvolvimento tem um argumento só, com exemplo ou repertório?</li>
+    <li>Os parágrafos se ligam por conectivos, sem repetir as mesmas palavras?</li>
+    <li>Há frases com mais de 3 linhas? Quebre em duas.</li>
+    <li>Releia procurando crase, concordância e vírgula entre sujeito e verbo.</li>
+    <li>Depois use o botão Corrigir com Claude: a nota entra em Suas notas, para você ver a evolução.</li>
+  </ul></div>
+  <h3>Temas para treinar</h3>
+  <div class="card" id="rdTemas"></div>
+</section>
+
+<section class="view" id="v-cronograma">
+  <h2>Cronograma</h2>
+  <p class="lead">Até 21/03/2027 a prioridade é a Receita Federal. A semana-modelo tem cerca de 18 h (3 h por dia, seis dias); com menos tempo, encurte cada bloco na mesma proporção; com mais, some horas aos básicos novos.</p>
+  <h3>Receita Federal · Analista-Tributário</h3>
+  <div class="card"><table class="stack"><thead><tr><th>Fase</th><th>Período</th><th>Foco</th></tr></thead><tbody>
+    <tr><td>1. Base dos específicos</td><td>21/12 a 31/01 (6 semanas)</td><td>Teoria de Legislação Tributária, Legislação Aduaneira, Contabilidade e Direito Tributário; começar Fluência em Dados e Estatística; 20 questões FGV no fim de cada bloco</td></tr>
+    <tr><td>2. Questões e discursiva</td><td>01/02 a 07/03 (5 semanas)</td><td>Fechar a teoria (CBS, Imposto Seletivo, regimes aduaneiros, Previdenciário); uma discursiva por semana; revisões de 1, 7 e 30 dias em dia; inscrição até 04/02 e taxa até 05/02</td></tr>
+    <tr><td>3. Reta final</td><td>08/03 a 20/03 (2 semanas)</td><td>Dois simulados completos no horário da prova (8h–12h e 15h–19h, aos sábados ou domingos); caderno de erros; lei seca do CTN; nada de matéria nova</td></tr>
+  </tbody></table></div>
+  <h3>Semana-modelo até a prova da Receita</h3>
+  <div class="card"><table class="stack" id="semanaRF"><thead><tr><th>Dia</th><th>Bloco 1 (1h30)</th><th>Bloco 2 (1h30)</th></tr></thead><tbody></tbody></table></div>
+  <h3>Como a prova pontua</h3>
+  <div class="card"><ul class="plain">
+    <li><b>Objetiva:</b> 60 questões básicas valem 1 ponto cada e 80 específicas valem 2. Os específicos somam 160 dos 220 pontos, por isso ficam com 8 dos 12 blocos da semana.</li>
+    <li><b>Para não ser eliminada:</b> 50% em básicos (30 pontos) e 50% em específicos (80 pontos), sem zerar nenhuma disciplina. Inglês e Fluência em Dados não podem ficar de lado.</li>
+    <li><b>Corte da discursiva:</b> só é corrigida para os mais bem colocados na objetiva (464 no Analista, somando as modalidades), mais 174 correções extras só para mulheres. Ou seja, 50% não basta: mire bem acima.</li>
+    <li><b>Discursiva:</b> 1 questão de Direito Tributário e Previdenciário, 20 a 30 linhas, 30 pontos; reprova abaixo de 15. Ela é feita de manhã junto com os básicos, nas mesmas 4 horas.</li>
+    <li><b>Sem calculadora:</b> treine contas à mão em Estatística e Contabilidade.</li>
+    <li><b>Desempate:</b> nota da discursiva, depois a de específicos.</li>
+  </ul></div>
+  <h3>Depois da Receita: UFERSA</h3>
+  <p class="lead">Três fases até a prova da UFERSA.</p>
+  <div class="card"><table class="stack"><thead><tr><th>Fase</th><th>Período</th><th>Foco</th></tr></thead><tbody>
+    <tr><td>1. Base</td><td>abr a mai/2027, depois da prova da Receita</td><td>Teoria de Português, Lei 8.112 e os 4 primeiros tópicos de Gestão Pública; revisão leve de Fono (Audiologia e SUS); retomada da redação (plano de 6 semanas)</td></tr>
+    <tr><td>2. Aprofundamento</td><td>jun/2027 até o edital</td><td>Resto da legislação e de Gestão Pública; Fono área por área; questões todo dia; uma redação por semana</td></tr>
+    <tr><td>3. Reta final</td><td>do edital à prova (2 a 3 meses)</td><td>Ajustar ao conteúdo oficial; provas anteriores da banca; simulados de 4 h; revisão dos resumos</td></tr>
+  </tbody></table></div>
+  <h3>Semana-modelo da UFERSA (a partir de 22/03)</h3>
+  <div class="card"><table class="stack" id="semana"><thead><tr><th>Dia</th><th>Bloco 1 (1h30)</th><th>Bloco 2 (1h30)</th></tr></thead><tbody></tbody></table></div>
+  <h3>Divisão do tempo</h3>
+  <div class="card"><ul class="plain">
+    <li><b>Base comum (40%)</b>: Português, Legislação e Redação valem para os dois cargos.</li>
+    <li><b>Gestão Pública (35%)</b>: conteúdo novo e com muito mais vagas (75 cargos de Analista em Educação, divididos entre especialidades).</li>
+    <li><b>Fonoaudiologia (25%)</b>: é revisão da sua formação; 2 cargos de Fonoaudiólogo.</li>
+  </ul></div>
+</section>
+
+<section class="view" id="v-edital">
+  <h2>Edital</h2>
+  <div class="card">
+    <h3 style="margin-top:0">Receita Federal · Edital 1/2026 (FGV)</h3>
+    <ul class="plain">
+      <li>Analista-Tributário: 116 vagas (76 ampla, 6 PcD, 29 negros, 3 indígenas, 2 quilombolas); R$ 12.735,99 iniciais; qualquer graduação</li>
+      <li>Prova em 21/03/2027 em todas as capitais: manhã (8h–12h) básicos e discursiva; tarde (15h–19h) específicos</li>
+      <li>Depois: pesquisa de vida pregressa, curso de formação presencial em São Paulo (160 h para Analista) e investigação social</li>
+    </ul>
+    <h3>Datas para não perder</h3>
+    <div id="rfDatas"></div>
+  </div>
+  <h3>UFERSA</h3>
+  <p class="lead">A UFERSA recebeu 145 cargos de técnico-administrativo em 10/12/2026 e prevê o concurso para 2027. O conteúdo deste painel é uma previsão com base em editais anteriores.</p>
+  <div class="card">
+    <h3 style="margin-top:0">Formato do último concurso (Edital 008/2024, Comperve/UFRN)</h3>
+    <ul class="plain">
+      <li>Nível superior: 10 questões de Português, 10 de Legislação e 30 de Conhecimentos Específicos</li>
+      <li>Redação de até 30 linhas; prova de até 4 horas</li>
+      <li>Mínimo de 60% em cada prova objetiva e nota 6 na redação</li>
+    </ul>
+  </div>
+  <h3>Outros concursos no radar</h3>
+  <div class="card">
+    <table class="stack"><thead><tr><th>Concurso</th><th>Situação em dez/2026</th><th>Previsão</th></tr></thead><tbody>
+      <tr><td>UFERSA (concurso próprio)</td><td>145 cargos de técnico recebidos; sem edital</td><td>1º semestre de 2027</td></tr>
+      <tr><td>CNU 3 (governo federal)</td><td>Em planejamento pela Enap; depende do Orçamento de 2027</td><td>2º semestre de 2027, com 2 a 3 mil vagas</td></tr>
+      <tr><td>Seleção unificada de técnicos (MEC/Enap)</td><td>Em estudo, sem decisão</td><td>Sem data; se sair, pode absorver as vagas da UFERSA</td></tr>
+      <tr><td>Receita Federal – Analista-Tributário e Auditor-Fiscal (qualquer graduação)</td><td>Edital 1/2026 publicado em 18/12: 146 vagas (116 Analista, 30 Auditor), banca FGV</td><td>Prova em 21/03/2027</td></tr>
+      <tr><td>INSS – Técnico do Seguro Social (nível médio)</td><td>Pedido de 10 mil vagas (8.501 Técnico, 1.499 Analista) aguardando o MGI; ligado ao Orçamento de 2027</td><td>Sem autorização; se autorizado, edital em até 6 meses</td></tr>
+      <tr><td>PRF – Agente Administrativo (nível médio)</td><td>Pedido de 264 vagas aguardando o MGI; último concurso em 2014; R$ 7.297,28 iniciais</td><td>Sem autorização nem data</td></tr>
+    </tbody></table>
+    <p class="empty" style="margin-top:10px">A base comum serve para todos. INSS e PRF administrativo são de nível médio, então sua graduação basta; o Analista do INSS exige formações específicas. Fontes: <a href="https://www.estrategiaconcursos.com.br/blog/concurso-inss/amp/">Estratégia (INSS)</a>, <a href="https://profbrunobezerra.com.br/concurso-receita-federal/">conteúdo provisório da Receita</a>, <a href="https://portaln10.com.br/concursos/concurso-prf-administrativo-273-cargos-vagos-264-vagas-350469/">Portal N10 (PRF)</a>, <a href="https://www.novaconcursos.com.br/portal/noticias/cnu-nova-edicao-2027-preve-ministra/">Nova Concursos</a>, <a href="https://diariodopara.com.br/concursos-e-empregos/cnu-3-preparativos-iniciados-previsao-3-mil-vagas-2027/">Diário do Pará</a>, <a href="https://folha.qconcursos.com/n/concurso-unificado-da-educacao-2026-preparativos">Folha Qconcursos</a>.</p>
+  </div>
+  <h3>O que muda no estudo para o CNU</h3>
+  <div class="card">
+    <ul class="plain">
+      <li>A banca da 2ª edição foi a FGV: questões longas, com texto-base e foco em interpretação, mais que decoreba.</li>
+      <li>Há um bloco de conhecimentos gerais sobre o Estado brasileiro, comum a todos os cargos.</li>
+      <li>A discursiva pode ser uma questão sobre tema da área, em vez de redação livre: treine também respostas curtas e diretas. Confira no edital.</li>
+    </ul>
+    <h3 style="margin-top:14px">Tópicos extras para o CNU</h3>
+    <div id="cnuCheck"></div>
+  </div>
+  <h3>O que muda no estudo para INSS e PRF</h3>
+  <div class="card">
+    <ul class="plain">
+      <li>O último concurso de Técnico do INSS (2022) foi do Cebraspe, no estilo certo ou errado: uma resposta errada anula uma certa. Treine esse formato.</li>
+      <li>Português, Direito Administrativo, Constitucional, Lei 8.112 e ética já estão na sua base comum.</li>
+      <li>O que é novo: Informática e Raciocínio Lógico (comuns aos dois), Direito Previdenciário (INSS) e legislação da PRF.</li>
+    </ul>
+    <h3 style="margin-top:14px">Tópicos extras para INSS e PRF</h3>
+    <div id="inssCheck"></div>
+  </div>
+  <h3>Quando o edital sair, confira</h3>
+  <div class="card" id="edCheck"></div>
+  <h3>Método</h3>
+  <div class="card"><ul class="plain">
+    <li>Teoria curta, depois 20 a 30 questões, depois anote os erros num caderno de erros.</li>
+    <li>Leia a Lei 8.112 e a Lei 14.133 no texto original: as bancas cobram prazos e números.</li>
+    <li>Treine com Comperve (UFRN), Cebraspe e Cesgranrio (CNU) e provas de outras federais.</li>
+    <li>Se a seleção for unificada nacional, banca e formato mudam; a base continua valendo.</li>
+  </ul></div>
+  <h3>Onde acompanhar</h3>
+  <div class="card"><ul class="plain">
+    <li><a href="https://sistemas.ufersa.edu.br/concursos/publico">Concursos da UFERSA</a> (sistemas.ufersa.edu.br/concursos/publico)</li>
+    <li><a href="https://www.comperve.ufrn.br">Comperve/UFRN</a> (comperve.ufrn.br)</li>
+    <li><a href="https://portaln10.com.br/concursos/mec-destina-135-mil-vagas-a-universidades-federais-para-ampliar-cursos-359488/">Cargos destinados à UFERSA</a> (Portal N10, dez/2026)</li>
+    <li><a href="https://concursos.estrategia.com/portal/concursos-educacao-decreto-regulamenta-15-659-vagas-para-taes/">Decreto 13.141/2026 e a especialidade Gestão Pública</a></li>
+  </ul></div>
+</section>
+
+</main>
+
+<script>
+{
+const T=[
+ {k:'rf26',nome:'Receita Federal · Analista-Tributário',grupos:[
+  {g:'Legislação Tributária · 22 questões (44 pts)',it:['IR Pessoa Física: fato gerador, base, deduções, carnê-leão e ajuste anual','IRPJ: Lucro Real, despesas dedutíveis e indedutíveis','IRPJ: Lucro Presumido, Arbitrado e tributação na fonte','IRPJ: lucros no exterior, preços de transferência, MEP e reorganizações','CSLL','PIS/Cofins: regime cumulativo e não cumulativo (créditos)','IPI e IOF','ITR e CIDE-Combustíveis','CBS: incidência, imunidades, fato gerador, base, alíquotas e sujeição passiva','CBS: não cumulatividade, ressarcimento, regimes de apuração e devolução','Imposto Seletivo','Simples Nacional']},
+  {g:'Legislação Aduaneira · 22 questões (44 pts)',it:['Jurisdição aduaneira, recintos alfandegados e intervenientes','Controle de veículos; despacho de importação e exportação; Portal Único','Normas especiais: abandono, mercadorias idênticas, tráfego postal, importação não autorizada','Regimes especiais: trânsito aduaneiro, admissão e exportação temporária','Regimes de depósito (entreposto e outros) e loja franca','Aperfeiçoamento: drawback suspensão, Recof, aperfeiçoamento ativo e passivo; Repetro','Zona Franca de Manaus, Áreas de Livre Comércio e ZPE','Imposto de Importação e Imposto de Exportação','IPI, Imposto Seletivo, CBS, CIDE, AFRMM e taxas na importação','RTE, RTS, RTU, extravio e acréscimo, restituição e compensação','Noções de infrações, penalidades e processos aduaneiros','Facilitação do comércio (AFC/OMC, Quioto), OEA e Remessa Conforme']},
+  {g:'Direito Tributário e Previdenciário · 20 questões (40 pts) + discursiva (30 pts)',it:['Competência tributária, imunidades e princípios','Tributos: conceito e espécies; tributos da União, Estados e Municípios','Legislação tributária: vigência, aplicação, interpretação e integração','Obrigação tributária, fato gerador, sujeição ativa e passiva, domicílio','Responsabilidade tributária: sucessores, terceiros, infrações, substituição','Crédito tributário: constituição e modalidades de lançamento','Suspensão, extinção e exclusão do crédito','Repetição do indébito, garantias e privilégios, administração tributária, sigilo fiscal','Código de Defesa do Contribuinte (LC 225/2026) e PAF (Decreto 70.235/1972)','Seguridade social: conceitos, princípios e legislação previdenciária','RGPS: segurados, dependentes, filiação, carência e qualidade de segurado','Custeio: contribuições, salário de contribuição, arrecadação e prazos','Responsabilidade solidária, isenções, parcelamento e ilícitos previdenciários']},
+  {g:'Contabilidade Geral · 16 questões (32 pts)',it:['Estrutura conceitual, patrimônio e equação fundamental','Ativo, passivo e patrimônio líquido','Contas, escrituração, partidas dobradas e balancete','Provisões, passivos e ativos contingentes (NBC TG 25)','Depreciação, amortização e exaustão','Operações financeiras e ajuste a valor presente','Despesas e receitas antecipadas; folha de pagamento','Operações com mercadorias e CMV','Ativo intangível','Apuração e distribuição do resultado, reservas, dividendos e JCP','Demonstrações: BP, DRE, DRA, DMPL, DFC e DVA']},
+  {g:'Básicos novos · Fluência em Dados 10, Inglês 8, Raciocínio e Estatística 8',it:['Fluência: conceitos, análise e visualização, governança e qualidade de dados','Fluência: SQL, Python, R e versionamento de código','Fluência: bancos relacionais e NoSQL, modelagem, Big Data e nuvem','Fluência: IA, IA generativa, ética e Portaria RFB 647/2026','Fluência: segurança da informação, criptografia e engenharia social','Inglês: interpretação de textos','Lógica: proposições, conectivos, equivalências e quantificadores','Matemática: conjuntos, porcentagem, juros, proporção, contagem e geometria','Estatística descritiva e probabilidade (Bayes e distribuições)','Inferência estatística, correlação e regressão']},
+  {g:'Básicos que você já vem estudando · Português 10, Constitucional 8, Administrativo 8, AGP e FP 8',it:['Português no estilo FGV: interpretação, coesão e reescrita','Constitucional: teoria, controle de constitucionalidade e direitos fundamentais','Constitucional: organização do Estado e dos Poderes, tributação e orçamento','Administrativo: princípios, poderes, atos, organização e Lei 8.112','Administrativo: Lei 9.784, improbidade, Lei 14.133, serviços e bens públicos','Administrativo: intervenção na propriedade, terceiro setor, LGPD e LAI','AGP: teorias, funções, gestão de pessoas, processos, projetos e riscos','AGP: governança, governo digital, nova gestão pública e ciclo de políticas','Finanças Públicas: funções do Estado e receitas públicas']}]},
+ {k:'base',nome:'Base comum',grupos:[
+  {g:'Língua Portuguesa',it:['Interpretação de textos; tipologia e gêneros','Coesão e coerência; conectivos','Concordância verbal e nominal','Regência e crase','Pontuação e colocação pronominal','Classes de palavras e sintaxe','Ortografia, acentuação e semântica']},
+  {g:'Legislação',it:['CF arts. 37 a 41 (administração e servidores)','CF arts. 205 a 214 (educação)','Lei 8.112/1990: provimento, direitos e deveres','Lei 8.112/1990: proibições e processo disciplinar','Lei 11.091/2005 (PCCTAE) e Decreto 13.141/2026','Decreto 1.171/1994 (Código de Ética)','Lei 9.784/1999 (processo administrativo)','LAI (12.527/2011) e LGPD (13.709/2018)','Lei 8.429/1992 (improbidade) com a Lei 14.230/2021','Estatuto e Regimento Geral da UFERSA']},
+  {g:'Redação',it:['Estrutura do dissertativo-argumentativo','Banco de repertório: educação e serviço público']}]},
+ {k:'gp',nome:'Gestão Pública',grupos:[
+  {g:'Prioridade alta',it:['Administração pública: princípios, organização, atos, poderes, controle','Lei 14.133/2021: modalidades, dispensa e inexigibilidade','Lei 14.133/2021: fases, gestão e fiscalização de contratos','Orçamento: PPA, LDO, LOA e princípios','Orçamento: receita, despesa, empenho, liquidação, pagamento; LRF','Administração geral: PODC, planejamento estratégico (SWOT, BSC)','Estrutura organizacional, liderança e motivação']},
+  {g:'Prioridade média',it:['Modelos: patrimonialista, burocrático, gerencial, nova governança','Gestão de pessoas: competências, desempenho, PDP (Decreto 9.991/2019)','Processos e projetos: BPM, indicadores, PMBOK, PDCA','Governança, riscos e controle interno (TCU, CGU)','Documentos, protocolo, SEI e redação oficial','Políticas públicas, autonomia universitária, LDB e PNAES']}]},
+ {k:'fono',nome:'Fonoaudiologia',grupos:[
+  {g:'Prioridade alta',it:['Audiologia: anatomofisiologia, audiometria tonal e vocal','Audiologia: imitanciometria, EOA, PEATE, triagem neonatal','Audiologia: AASI, implante coclear, PAIR','Linguagem: aquisição e desenvolvimento','Linguagem: TEA, TDL, dislexia, linguagem escrita','Linguagem: afasias','Motricidade orofacial: sistema estomatognático e funções','Disfagia orofaríngea: avaliação e condutas','Aleitamento materno e frênulo lingual','SUS: Leis 8.080 e 8.142, atenção básica, eMulti','Saúde do trabalhador e epidemiologia básica']},
+  {g:'Prioridade média',it:['Voz: fisiologia e disfonias','Voz: avaliação perceptivo-auditiva e acústica; voz do professor','Fluência: gagueira e outros distúrbios','Fono educacional: inclusão, acessibilidade, Libras e surdez','Lei 6.965/1981 e Código de Ética do CFFa']}]},
+];
+const SEM=[['Domingo','Descanso',''],['Segunda','Português','Gestão Pública'],['Terça','Legislação','Fonoaudiologia'],['Quarta','Gestão Pública','Português (questões)'],['Quinta','Legislação','Fonoaudiologia'],['Sexta','Gestão Pública','Fonoaudiologia (questões)'],['Sábado','Redação','Revisão da semana + 30 questões misturadas']];
+const SEM_RF=[['Domingo','Descanso','Revisões atrasadas, se houver'],['Segunda','Legislação Tributária','Fluência em Dados'],['Terça','Contabilidade Geral','Raciocínio Lógico e Estatística'],['Quarta','Legislação Aduaneira','Direito Tributário'],['Quinta','Legislação Tributária','Português e Inglês (questões FGV)'],['Sexta','Legislação Aduaneira','Contabilidade (questões)'],['Sábado','Direito Previdenciário','Discursiva + questões de Constitucional, Administrativo e AGP']];
+const PROVA='2027-03-21';
+const RFD=['Até 05/01/2027, 16h: pedir isenção da taxa, se tiver CadÚnico ou for doadora de medula','Até 04/02/2027, 16h: inscrição em conhecimento.fgv.br/concursos/rfb26 (Analista-Tributário, com foto 3x4)','Até 05/02/2027: pagar o DARF de R$ 130,00 com o código 1571','03/03/2027: conferir o resultado definitivo das inscrições','15/03/2027: ver o local de prova','21/03/2027: prova; portões fecham às 7h30 e às 14h30 (horário de Brasília)','23/03/2027: gabarito preliminar; recursos em 24 e 25/03'];
+const ED=['Banca e se a seleção é da UFERSA ou unificada nacional','Vagas de Gestão Pública e de Fono, por campus','Requisito exato de Gestão Pública (qualquer área ou lista de cursos)','Se as provas dos dois cargos são no mesmo dia e turno','Conteúdo oficial comparado com este painel','Datas de inscrição e taxa'];
+const GAP=[1,7,30];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const br=s=>{const[a,b,c]=s.split('-');return c+'/'+b};
+const RP=['Semana 1: ler 3 redações nota alta e anotar como cada parágrafo começa','Semana 1: escrever 5 introduções (só a introdução) para temas diferentes','Semana 2: montar um banco de repertório com 10 itens (leis, dados, fatos)','Semana 2: escrever 3 parágrafos de desenvolvimento no esquema tópico, explicação, repertório, fecho','Semana 3: primeira redação completa, sem tempo, e corrigir pelos 4 critérios','Semana 4: redação completa em 1h30 e reescrever o pior parágrafo','Semana 5: redação completa em 1h, letra legível, sem rascunho longo','Semana 6: redação em 1h com tema sorteado; daí em diante, uma por semana'];
+const RT=['Evasão e permanência estudantil no ensino superior','Inteligência artificial na educação','Saúde mental de estudantes universitários','Inclusão e acessibilidade de pessoas com deficiência na universidade','Convivência com o semiárido e a escassez de água','O papel da universidade pública no interior do Nordeste','Desinformação e redes sociais','Ética e transparência no serviço público','Proteção de dados pessoais na era digital','Governo digital e acesso aos serviços públicos','Mudanças climáticas e seus efeitos no Nordeste','Educação a distância: avanços e limites','Desigualdade no acesso ao ensino superior','Inclusão de pessoas surdas e o uso de Libras','Discursiva Receita: responsabilidade tributária dos sucessores e de terceiros','Discursiva Receita: lançamento, decadência e prescrição','Discursiva Receita: suspensão e exclusão do crédito tributário','Discursiva Receita: imunidades e princípios constitucionais tributários','Discursiva Receita: contribuições para a seguridade social e salário de contribuição','Discursiva Receita: segurados obrigatórios do RGPS','Discursiva Receita: responsabilidade solidária na cessão de mão de obra e no grupo econômico','Discursiva Receita: denúncia espontânea e responsabilidade por infrações'];
+const CNU=['Desafios do Estado brasileiro: federalismo, desigualdades, transformação digital','Políticas públicas: ciclo, avaliação e monitoramento','Ética, integridade e transparência na administração federal','Diversidade, inclusão e direitos humanos na administração pública','Gestão governamental: planejamento, governança e inovação','Provas anteriores de Analista Técnico-Administrativo do CNU (FGV e Cesgranrio)','Treino de discursiva: respostas de 20 a 30 linhas sobre tema da área'];
+const IP=['Informática: Windows, Office/LibreOffice, internet e e-mail','Informática: segurança da informação (vírus, backup, golpes)','Raciocínio lógico: proposições, conectivos e equivalências','Raciocínio lógico: problemas, porcentagem e contagem','INSS: Direito Previdenciário (Lei 8.213/1991 e Lei 8.212/1991)','INSS: Regulamento da Previdência (Decreto 3.048/1999) e benefícios','INSS: Seguridade social na Constituição (arts. 194 a 204)','PRF: legislação da PRF e noções de CTB (Lei 9.503/1997)','Provas anteriores do Cebraspe no formato certo ou errado'];
+const HOJE=iso(new Date());
+const tick='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const all=[];T.forEach(t=>t.grupos.forEach((g,gi)=>g.it.forEach((x,i)=>all.push({id:t.k+'-'+gi+'-'+i,t:t.k,tn:t.nome,x}))));
+
+let S={t:{},q:{},e:{},rd:{},rn:[],u:0};
+try{const l=JSON.parse(localStorage.getItem('ufersa-estudos')||'null');if(l&&l.t)S=l}catch(e){}
+S.rd=S.rd||{};S.rn=S.rn||[];
+let docRef=null,remoteReady=false,timer=null;
+
+function nextDue(st){if(!st||!st.d)return null;for(let k=0;k<3;k++)if(!st.r[k])return{k,dia:add(st.d,GAP[k])};return null}
+
+function meters(){
+  const h=T.map(t=>{const its=all.filter(a=>a.t===t.k);const n=its.filter(a=>S.t[a.id]&&S.t[a.id].d).length;const p=Math.round(n/its.length*100);
+   return `<div class="m"><b>${t.nome}</b><span>${n} de ${its.length} · ${p}%</span><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
+  document.getElementById('meters').innerHTML=h;
+}
+function rowHTML(a,showTrack){
+  const st=S.t[a.id];const done=!!(st&&st.d);const nd=nextDue(st);
+  const revs=GAP.map((g,k)=>{const on=done&&st.r[k];const due=nd&&nd.k===k&&nd.dia<=HOJE;
+    return `<button class="rv${due?' due':''}" data-rv="${a.id}" data-k="${k}" aria-pressed="${!!on}" ${done&&(!nd||nd.k>=k)?'':'disabled'} title="Revisão de ${g} dia${g>1?'s':''}${nd&&nd.k===k?' · vence '+br(nd.dia):''}">${g}d</button>`}).join('');
+  const sub=done?`Estudado em ${br(st.d)}${nd?' · próxima revisão '+br(nd.dia):' · revisões concluídas'}`:'';
+  return `<div class="row"><button class="chk" data-c="${a.id}" aria-pressed="${done}" aria-label="Estudado: ${esc(a.x)}">${tick}</button><div class="tx">${esc(a.x)}${showTrack?`<span class="tag">${esc(a.tn)}</span>`:''}${sub?`<em>${sub}</em>`:''}</div><div class="revs">${revs}</div></div>`;
+}
+function trilhas(){
+  document.getElementById('trilhas').innerHTML=T.map(t=>`<h3>${t.nome}</h3>`+t.grupos.map((g,gi)=>{
+    const its=all.filter(a=>a.id.startsWith(t.k+'-'+gi+'-'));const n=its.filter(a=>S.t[a.id]&&S.t[a.id].d).length;
+    return `<div class="card"><div class="grp-h"><b>${g.g}</b><span>${n}/${its.length}</span></div>${its.map(a=>rowHTML(a,false)).join('')}</div>`}).join('')).join('');
+}
+function hoje(){
+  const d=new Date().getDay();const s=(HOJE<=PROVA?SEM_RF:SEM)[d];
+  const dias=Math.round((parse(PROVA)-parse(HOJE))/864e5);
+  document.getElementById('faltam').textContent=dias>0?'faltam '+dias+' dias':dias===0?'a prova é hoje':'';
+  document.getElementById('fase').textContent=HOJE<'2027-02-01'?'Receita, fase 1: base dos específicos':HOJE<'2027-03-08'?'Receita, fase 2: questões e discursiva':HOJE<=PROVA?'Receita, reta final: simulados e revisão':'';
+  document.getElementById('hojeTitulo').textContent='Hoje, '+s[0].toLowerCase()+' '+br(HOJE);
+  document.getElementById('hojeBlocos').innerHTML=d===0?`<div class="blk"><small>Domingo</small><strong>Descanso</strong></div>`:
+   `<div class="blk"><small>Bloco 1 · 1h30</small><strong>${s[1]}</strong></div><div class="blk"><small>Bloco 2 · 1h30</small><strong>${s[2]}</strong></div>`;
+  const due=all.filter(a=>{const n=nextDue(S.t[a.id]);return n&&n.dia<=HOJE});
+  document.getElementById('revHoje').innerHTML=due.length?due.map(a=>rowHTML(a,true)).join(''):'<p class="empty">Nenhuma revisão vencendo hoje. Marque tópicos em Conteúdo para elas aparecerem aqui.</p>';
+  const q=S.q[HOJE]||[0,0];let tf=0,ta=0;Object.values(S.q).forEach(v=>{tf+=v[0];ta+=v[1]});
+  document.getElementById('qResumo').textContent=`Hoje: ${q[0]} questões, ${q[1]} acertos${q[0]?' ('+Math.round(q[1]/q[0]*100)+'%)':''}. No total: ${tf} questões${tf?', '+Math.round(ta/tf*100)+'% de acerto':''}.`;
+}
+function semana(){
+  const d=new Date().getDay();const ord=[1,2,3,4,5,6,0];const rf=HOJE<=PROVA;
+  const fill=(sel,W,on)=>{document.querySelector(sel+' tbody').innerHTML=ord.map(i=>`<tr class="${on&&i===d?'today':''}"><td>${W[i][0]}</td><td>${W[i][1]}</td><td>${W[i][2]||'—'}</td></tr>`).join('')};
+  fill('#semanaRF',SEM_RF,rf);fill('#semana',SEM,!rf);
+}
+function edital(){
+  document.getElementById('edCheck').innerHTML=ED.map((x,i)=>`<div class="row"><button class="chk" data-e="${i}" aria-pressed="${!!S.e[i]}" aria-label="${esc(x)}">${tick}</button><div class="tx">${esc(x)}</div></div>`).join('');
+}
+function redacao(){
+  const li=(arr,p)=>arr.map((x,i)=>`<div class="row"><button class="chk" data-rd="${p}${i}" aria-pressed="${!!S.rd[p+i]}" aria-label="${esc(x)}">${tick}</button><div class="tx">${esc(x)}${p==='t'?` <button class="btn ghost" style="min-height:36px;padding:0 10px;font-size:13px" data-usa="${i}" type="button">Treinar</button>`:''}</div></div>`).join('');
+  document.getElementById('rdPlano').innerHTML=li(RP,'p');
+  document.getElementById('rdTemas').innerHTML=li(RT,'t');
+  document.getElementById('cnuCheck').innerHTML=li(CNU,'c');
+  document.getElementById('inssCheck').innerHTML=li(IP,'i');
+  document.getElementById('rfDatas').innerHTML=li(RFD,'r');
+  const ul=document.getElementById('notas');ul.innerHTML='';
+  if(!S.rn.length){const li2=document.createElement('li');li2.textContent='As notas das redações corrigidas aparecem aqui.';ul.append(li2)}
+  S.rn.slice().reverse().forEach(n=>{const li2=document.createElement('li');const b=document.createElement('b');b.textContent=String(n.n).replace('.',',');li2.append(b,br(n.d)+(n.t?' · '+n.t:''));ul.append(li2)});
+}
+function render(){redacao();meters();trilhas();hoje();semana();edital();document.querySelectorAll('.stack td:not([data-l])').forEach(c=>{const t=c.closest('table');c.dataset.l=t.rows[0].cells[c.cellIndex]?.textContent||''})}
+
+function save(){
+  S.u=Date.now();
+  try{localStorage.setItem('ufersa-estudos',JSON.stringify(S))}catch(e){}
+  render();
+  if(docRef&&remoteReady){clearTimeout(timer);timer=setTimeout(()=>{docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>setSync('Não consegui salvar na conta agora; ficou salvo neste aparelho.'))},700)}
+}
+function setSync(t){document.getElementById('sync').textContent=t}
+
+document.addEventListener('click',ev=>{
+  const u=ev.target.closest('[data-usa]');if(u){setTema(+u.dataset.usa);return}
+  const d=ev.target.closest('[data-rd]');if(d){const k=d.dataset.rd;if(S.rd[k])delete S.rd[k];else S.rd[k]=1;save();return}
+  const c=ev.target.closest('[data-c]'),r=ev.target.closest('[data-rv]'),e=ev.target.closest('[data-e]');
+  if(c){const id=c.dataset.c;if(S.t[id]&&S.t[id].d)delete S.t[id];else S.t[id]={d:HOJE,r:[0,0,0]};save()}
+  else if(r&&!r.disabled){const st=S.t[r.dataset.rv];const k=+r.dataset.k;if(!st)return;st.r[k]=st.r[k]?0:1;if(!st.r[k])for(let j=k+1;j<3;j++)st.r[j]=0;save()}
+  else if(e){const i=e.dataset.e;S.e[i]=!S.e[i];save()}
+});
+document.getElementById('fq').addEventListener('submit',ev=>{
+  ev.preventDefault();const f=Math.max(0,+document.getElementById('qf').value||0),a=Math.min(f,Math.max(0,+document.getElementById('qa').value||0));
+  if(!f)return;const q=S.q[HOJE]||[0,0];S.q[HOJE]=[q[0]+f,q[1]+a];ev.target.reset();save();
+});
+
+function route(){const v=(location.hash||'#hoje').slice(1);const ok=['hoje','conteudo','redacao','cronograma','edital'].includes(v)?v:'hoje';
+  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+addEventListener('hashchange',route);route();render();
+/* treino de redação */
+const txt=document.getElementById('txt'),cnt=document.getElementById('cnt'),clk=document.getElementById('clk'),go=document.getElementById('tGo');
+let left=3600,run=null,temaAtual=-1;
+try{txt.value=localStorage.getItem('ufersa-redacao')||'';const tt=localStorage.getItem('ufersa-tema');if(tt!==null&&tt!=='')temaAtual=+tt}catch(e){}
+function conta(){const w=(txt.value.trim().match(/\S+/g)||[]).length;const l=Math.round(w/10);cnt.textContent=`${w} palavras · cerca de ${l} de 30 linhas`;cnt.classList.toggle('over',l>30)}
+txt.addEventListener('input',()=>{conta();try{localStorage.setItem('ufersa-redacao',txt.value)}catch(e){}});conta();
+function showClk(){const m=Math.floor(left/60),s2=left%60;clk.textContent=pad(m)+':'+pad(s2)}
+go.addEventListener('click',()=>{if(run){clearInterval(run);run=null;go.textContent='Continuar'}else{run=setInterval(()=>{left=Math.max(0,left-1);showClk();if(!left){clearInterval(run);run=null;go.textContent='Tempo esgotado'}},1000);go.textContent='Pausar'}});
+document.getElementById('tReset').addEventListener('click',()=>{clearInterval(run);run=null;left=3600;showClk();go.textContent='Iniciar'});
+document.getElementById('tCopy').addEventListener('click',ev=>{const b=ev.currentTarget;navigator.clipboard.writeText((temaAtual>=0?'Tema: '+RT[temaAtual]+'\n\n':'')+txt.value).then(()=>{b.textContent='Copiado'},()=>{b.textContent='Não deu para copiar'});setTimeout(()=>b.textContent='Copiar texto',2000)});
+function setTema(i,quiet){temaAtual=i;try{localStorage.setItem('ufersa-tema',i)}catch(e){}const p=document.getElementById('temaSorteado');p.innerHTML='';const b=document.createElement('b');b.textContent='Tema: '+RT[i];p.append(b,' ');const r=document.createElement('button');r.className='btn ghost';r.type='button';r.textContent='sortear outro';r.onclick=()=>sortear();p.append(r);if(quiet)return;if(location.hash!=='#redacao')location.hash='redacao';txt.focus()}
+function sortear(){const base=RT.map((x,i)=>i).filter(i=>(HOJE<=PROVA)===RT[i].startsWith('Discursiva'));const pend=base.filter(i=>!S.rd['t'+i]);const pool=pend.length?pend:base;setTema(pool[Math.floor(Math.random()*pool.length)])}
+document.getElementById('sortear').addEventListener('click',()=>sortear());
+/* correção com Claude */
+const bC=document.getElementById('corrigir'),cMsg=document.getElementById('corrMsg'),cBox=document.getElementById('corr'),cOut=document.getElementById('corrOut'),nBig=document.getElementById('notaBig');
+let sampleFn=null,busy=null;
+try{const last=localStorage.getItem('ufersa-correcao');if(last){cOut.textContent=last;cBox.classList.add('on')}}catch(e){}
+(async()=>{try{sampleFn=window.claude&&await claude.use('sample')}catch(e){}if(sampleFn)bC.hidden=false;else cMsg.textContent='Para corrigir, copie o texto e cole na conversa com o Claude.'})();
+function prompt(tema,texto){if(tema&&tema.startsWith('Discursiva Receita'))return promptRF(tema.replace('Discursiva Receita: ',''),texto);return promptUF(tema,texto)}
+function promptRF(tema,texto){return `Você é examinador da FGV corrigindo a Prova Discursiva do concurso de Analista-Tributário da Receita Federal do Brasil (Edital 1/2026). A questão é de Direito Tributário e Previdenciário, vale 30 pontos e deve ser respondida entre 20 e 30 linhas manuscritas (cerca de 10 palavras por linha). Critérios do edital: acerto das respostas, grau de conhecimento do tema, fluência e coerência da exposição. A nota cai se a abordagem for tangencial, parcial ou diluída em divagações. Reprova quem tiver menos de 15 pontos.
+
+Tema da questão: ${tema}
+Avalie se a candidata trouxe os conceitos, a fundamentação legal (CF, CTN, Lei 8.212/1991 e demais normas pertinentes) e exemplos que um espelho de correção da FGV cobraria.
+
+Resposta:
+"""
+${texto}
+"""
+
+Responda em texto simples, sem markdown, sem asteriscos, sem tabelas, exatamente neste formato:
+NOTA: x,x (de 0 a 10, proporcional aos 30 pontos)
+Pontos: xx/30
+Conteúdo jurídico: duas ou três frases
+Fundamentação legal: uma ou duas frases
+Fluência e coerência: uma ou duas frases
+
+O QUE FALTOU
+- itens que o espelho provavelmente cobraria e não apareceram
+
+ERROS DE LÍNGUA
+- "trecho como está" → "forma correta" (motivo curto)
+
+RESPOSTA-MODELO
+Um parágrafo enxuto com o que uma resposta de nota máxima diria.
+
+FOCO PARA A PRÓXIMA
+- dois pontos concretos
+
+Seja rigoroso e não infle a nota. Cite número de artigo só quando tiver certeza; se não tiver, descreva a regra sem o número.`}
+function promptUF(tema,texto){return `Você é corretor de redação de concurso público federal (banca Comperve/UFRN, concurso de técnico-administrativo da UFERSA, nível superior). Corrija a redação abaixo com rigor de banca, em português do Brasil.
+
+Critérios (total 10 pontos): Tipo textual e adequação ao tema (até 4,0): texto expositivo ou dissertativo-argumentativo, com tese clara e sem fugir do tema. Coesão (até 2,0). Coerência (até 2,0). Modalidade escrita padrão (até 2,0). Limite de 30 linhas manuscritas (cerca de 10 palavras por linha). Nota mínima para aprovação: 6,0.
+
+Tema: ${tema||'não informado (avalie a adequação ao tema que o próprio texto propõe)'}
+
+Redação:
+"""
+${texto}
+"""
+
+Responda em texto simples, sem markdown, sem asteriscos, sem tabelas, exatamente neste formato:
+NOTA: x,x
+Tipo textual e tema: x,x/4,0 — uma ou duas frases
+Coesão: x,x/2,0 — uma ou duas frases
+Coerência: x,x/2,0 — uma ou duas frases
+Norma padrão: x,x/2,0 — uma ou duas frases
+
+ERROS DE LÍNGUA
+- "trecho como está" → "forma correta" (motivo curto)
+(liste todos os que encontrar; se não houver, diga isso)
+
+ESTRUTURA
+Duas a quatro frases sobre introdução, tese, desenvolvimento e conclusão.
+
+PARÁGRAFO REESCRITO
+Reescreva o parágrafo mais fraco, mantendo as ideias do autor.
+
+FOCO PARA A PRÓXIMA
+- dois pontos concretos para treinar
+
+Seja honesto: não infle a nota. Se o texto estiver muito curto ou incompleto, diga isso e avalie mesmo assim.`}
+bC.addEventListener('click',async()=>{
+  if(busy){busy.abort();return}
+  const texto=txt.value.trim();
+  if((texto.match(/\S+/g)||[]).length<60){cMsg.textContent='Escreva pelo menos uns três parágrafos antes de pedir a correção.';return}
+  const tema=temaAtual>=0?RT[temaAtual]:'';
+  busy=new AbortController();bC.textContent='Parar';cMsg.textContent='Corrigindo… leva cerca de um minuto.';cBox.classList.add('on');nBig.textContent='';cOut.textContent='';
+  try{
+    const r=await sampleFn(prompt(tema,texto),{signal:busy.signal,modelTier:'default',cache:false,onText:({text})=>{cOut.textContent=text}});
+    const out=r.text||cOut.textContent;cOut.textContent=out;
+    const m=out.match(/NOTA:\s*(\d{1,2}(?:[.,]\d)?)/i);
+    if(m){const n=Math.min(10,parseFloat(m[1].replace(',','.')));nBig.textContent=String(n).replace('.',',');S.rn.push({d:HOJE,n,t:tema});if(S.rn.length>60)S.rn.shift();save()}
+    try{localStorage.setItem('ufersa-correcao',out)}catch(e){}
+    const minN=tema.startsWith('Discursiva')?5:6;cMsg.textContent=m&&parseFloat(m[1].replace(',','.'))<minN?'Abaixo do mínimo: foque nos pontos indicados e reescreva.':'Correção pronta. É uma estimativa: a banca pode ser mais ou menos rígida.';
+  }catch(e){
+    if(e&&e.code==='not_granted'){bC.hidden=true;cMsg.textContent='Correção não autorizada aqui. Copie o texto e cole na conversa com o Claude.'}
+    else if(e&&e.code==='rate_limited')cMsg.textContent='Muitos pedidos agora. Tente de novo em alguns minutos.';
+    else if(busy&&busy.signal.aborted)cMsg.textContent='Correção interrompida.';
+    else cMsg.textContent='Não consegui corrigir agora. Tente de novo, ou cole o texto na conversa com o Claude.';
+  }finally{busy=null;bC.textContent='Corrigir com Claude'}
+});
+
+if(temaAtual>=0&&RT[temaAtual])setTema(temaAtual,true);
+
+setSync('Salvo neste aparelho. Conectando à sua conta para sincronizar…');
+
+(async()=>{
+  const to=setTimeout(()=>setSync('Sem conexão com a conta: o progresso fica salvo só neste aparelho.'),10000);
+  try{
+    const db=window.claude&&await claude.use('db');const user=db&&await claude.use('user');
+    if(!db||!user){clearTimeout(to);setSync('Progresso salvo só neste aparelho (entre na sua conta Claude para sincronizar).');return}
+    const id=await user.id();docRef=db.collection('data/users/'+id).doc('progresso');
+    docRef.onSnapshot(snap=>{
+      if(snap.metadata&&snap.metadata.fromCache)return;
+      clearTimeout(to);const first=!remoteReady;remoteReady=true;
+      const R=snap.exists?snap.data():null;
+      if(R&&R.u>=S.u){S=JSON.parse(JSON.stringify(R));S.t=S.t||{};S.q=S.q||{};S.e=S.e||{};S.rd=S.rd||{};S.rn=S.rn||[];try{localStorage.setItem('ufersa-estudos',JSON.stringify(S))}catch(e){}render()}
+      else if(first&&S.u>0){docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>{})}
+      setSync('Sincronizado com sua conta: abra no notebook ou no celular.');
+    },()=>{clearTimeout(to);setSync('Não consegui sincronizar agora; o progresso fica salvo neste aparelho.')});
+  }catch(e){clearTimeout(to);setSync('Progresso salvo só neste aparelho.')}
+})();
+}
+</script>
+</body>
+</html>
